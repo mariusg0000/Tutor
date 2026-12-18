@@ -1,0 +1,12 @@
+{
+  "ro": { "language_code": "ro-RO", "voice_name": "ro-RO-Wavenet-B", "chirp3_name": "ro-RO-Chirp3-HD-Despina" },
+  "en": { "language_code": "en-US", "voice_name": "en-US-Wavenet-C", "chirp3_name": "en-US-Chirp3-HD-Despina" },
+  "de": { "language_code": "de-DE", "voice_name": "de-DE-Wavenet-G", "chirp3_name": "de-DE-Chirp3-HD-Despina" },
+  "fr": { "language_code": "fr-FR", "voice_name": "fr-FR-Wavenet-F", "chirp3_name": "fr-FR-Chirp3-HD-Despina" },
+  "es": { "language_code": "es-ES", "voice_name": "es-ES-Wavenet-E", "chirp3_name": "es-ES-Chirp3-HD-Despina" },
+  "it": { "language_code": "it-IT", "voice_name": "it-IT-Wavenet-E", "chirp3_name": "it-IT-Chirp3-HD-Despina" },
+  "pt": { "language_code": "pt-BR", "voice_name": "pt-BR-Wavenet-A", "chirp3_name": "pt-BR-Chirp3-HD-Despina" },
+  "pl": { "language_code": "pl-PL", "voice_name": "pl-PL-Wavenet-F", "chirp3_name": "pl-PL-Chirp3-HD-Despina" },
+  "nl": { "language_code": "nl-NL", "voice_name": "nl-NL-Wavenet-F", "chirp3_name": "nl-NL-Chirp3-HD-Despina" },
+  "hu": { "language_code": "hu-HU", "voice_name": "hu-HU-Wavenet-B", "chirp3_name": "hu-HU-Chirp3-HD-Despina" }
+}

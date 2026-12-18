@@ -1,0 +1,32 @@
+# Lessons
+
+WHAT: Embedded localized lessons with a safe browser projection, fixed linked-project Goals, private Tutor context, and provider-driven completion.
+HOW: Lesson Markdown is strictly validated at startup from the embedded tree; the browser receives only localized safe fields, while the complete English definition stays server-side for linked Tutor calls. Audience and tutoring-mode boundaries are defined in [audience](audience.md).
+
+## Scope
+Lesson authoring format and startup validation, localized catalog and detail responses, start/resume/reset against a linked read-only project, private English Tutor context, lesson status presentation, and completion. It excludes quizzes, grading, and lesson-specific audio.
+
+## Requirements
+
+### [X] Embedded authoring format and startup validation
+Each lesson is one directory under the embedded lessons tree; the directory name is the lesson ID, valid only as lowercase ASCII letters, digits, and hyphens with no leading, trailing, or consecutive hyphen. The catalog is sorted by directory name, has no fixed lesson count, and an empty catalog fails. Every lesson directory contains the required English definition plus optionally one definition per supported registry locale; any other file, subdirectory, or unsupported locale fails loading. Every definition parses at version 1: the first nonblank line is a single nonblank H1 title, followed by exactly six H2 sections in order — Goals, Concepts, Learning Path, Starter Code, Completion Criteria, Tutor Guidance — with no other headings or material before Goals. Goals, Concepts, and Completion Criteria are one or more nonblank `- ` items. Learning Path has one or more steps, each a nonblank `### ` title with exactly an Explanation, Task, Checkpoint, and Hint, in that order, each nonblank. Starter Code is exactly one python code fence with no nonblank material outside it. Tutor Guidance is trimmed nonblank text. The raw source is preserved verbatim. Any violation fails startup before the server serves.
+Sources: `embed.go` (`LessonsFS`), `internal/learning/learning.go` (`LoadEmbeddedCatalog`, `ParseLesson`, `validID`), `internal/app/app.go` (`Run`), `internal/users/users.go` (`LanguageFromCode`)
+
+### [X] Safe localized catalog and detail projection
+Authenticated catalog and detail responses select the definition matching the learner profile language, falling back to English when no such definition exists. The projection carries ID, version, localized title, Goals, Concepts, typed Learning Path steps (title, explanation, task, checkpoint, hint), and session state: status (`not_started`, `in_progress`, `completed`), session and project IDs, current step, progress summary, and timestamps; detail adds the ordered stored conversation messages with code and output snapshots. Starter Code, Completion Criteria, Tutor Guidance, and raw source are never serialized to the browser. Unknown lesson IDs return not-found. The browser renders these fields as text, shows status and progress, and never mutates steps or checkpoints from the lessons view.
+Sources: `internal/learning/learning.go` (`LessonListItem`, `LessonDetail`, `Status`, `listHandler`, `getHandler`), `web/src/api/index.ts` (`LessonSummary`, `LessonDetail`), `web/src/features/learning/LessonsView.tsx`
+
+### [X] Start, resume, and reset with fixed Goals
+Starting an unstarted lesson creates, in one transaction, a linked project named after the selected localized title, its main code file seeded with the selected definition's starter code, empty project chat context, and an in-progress lesson session; the response is the lesson detail. Starting again resumes: existing Goals, code, and progress are preserved untouched. Reset deletes the old owner-scoped session and project in one transaction and creates a fresh linked project the same way, cleaning the old project's stored assets after commit. On start and reset the selected localized Goals are copied verbatim into the linked project; no runtime translation or generated-Goals step exists. Goals of a lesson-linked project are read-only: the project detail reports this and Goals updates are rejected, while ordinary projects keep editable Goals.
+Sources: `internal/learning/learning.go` (`CreateSession`, `startHandler`, `resetHandler`), `internal/projects/projects.go` (`ProjectGoals`, `putProjectGoalsHandler`)
+
+### [X] Private English Tutor context
+Every Tutor interaction for a lesson-linked project receives the complete English lesson definition as server-side instructions, including Starter Code, Completion Criteria, and Tutor Guidance, with an instruction never to quote or reveal those sections to the learner. This holds regardless of the learner profile language and on continuation requests; ordinary projects receive no lesson section. Lesson lookup for context is owner- and project-validated, and returns nothing for projects without a lesson.
+Sources: `internal/learning/learning.go` (`RawMarkdownForProject`, `LessonForProject`), `internal/conversations/context_builder.go` (`Build`)
+
+### [X] Provider-driven completion
+Tutor calls `lesson_done` once, with outcome `success` or `partial` and a required summary (bounded to 2,000 runes), only for lesson-linked projects; for ordinary projects it has no lesson to complete. The server analyzes the bounded lesson transcript with the active provider model against profile, current achievements, and the full private English definition, verified against the transcript evidence. Analysis failure leaves achievements and session unchanged and reports a retryable failure. On success, the updated achievements (bounded to 8,000 runes) and session completion commit in one transaction: status becomes completed, the summary is stored, and the first completion time is never overwritten. The committed result is appended only after commit, and the completion event fires only on the first completion transition.
+Sources: `internal/conversations/conversations.go` (`RunChat`), `server/prompts/lesson_analysis.md`, `server/prompts/instructions.md`, `internal/learning/learning.go` (`CompleteSession`, `LessonForProject`)
+
+## Constraints
+Lessons are embedded at build time; there is no runtime lesson file store, runtime translation, or generated Goals. Completion uses the active provider model; no separate analyzer model is configured. Lesson-specific narration does not exist; speech is the shared completed-response path defined in [audience](audience.md).

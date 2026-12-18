@@ -1,0 +1,8 @@
+{
+  "bind_address": "127.0.0.1:8080",
+  "session_cookie_secure": false,
+  "registration_mode": "closed",
+  "database_path": "tutor.sqlite3",
+  "asset_storage_path": "tutor-assets",
+  "tts_quota_project": "tutor-1786429687"
+}

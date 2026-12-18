@@ -1,0 +1,65 @@
+# Build output
+/target/
+
+# Browser dependencies, output, and caches
+/web/node_modules/
+/web/dist/
+/web/.vite/
+/web/.cache/
+/web/coverage/
+/coverage/
+/.cache/
+
+# Local deployment and development tooling
+/deploy/
+/dev.sh
+
+# Local environment and generated files
+.env
+.env.*
+!.env.example
+*.log
+
+# Local Tutor configuration and dynamic data
+/tutor-assets/
+/config/tutor.json
+/config/*.local.json
+/config/*.secret.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+to_llm.json
+from_llm.json
+
+# Credentials, tokens, and certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.token
+*.tokens
+*credentials*.json
+
+# General caches and local Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Keep checked-in examples and placeholders visible.
+
+# Local generated and workspace files
+*.tsbuildinfo
+/.agents/
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
